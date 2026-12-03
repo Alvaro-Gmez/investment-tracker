@@ -25,8 +25,10 @@ import com.alvaro.tracker.model.Operation;
 import com.alvaro.tracker.model.OperationRequest;
 import com.alvaro.tracker.model.OperationType;
 import com.alvaro.tracker.model.Position;
+import com.alvaro.tracker.model.SaleResult;
 import com.alvaro.tracker.repository.LotRepository;
 import com.alvaro.tracker.repository.OperationRepository;
+import com.alvaro.tracker.repository.SaleResultRepository;
 
 @ExtendWith(MockitoExtension.class)
 class OperationServiceTest {
@@ -36,6 +38,9 @@ class OperationServiceTest {
    
    @Mock
    private LotRepository lotRepository;
+
+   @Mock 
+   private SaleResultRepository saleResultRepository;
 
    @Spy // Mockito se asegura de que entre el componente real
    private FifoCalculator fifoCalculator = new FifoCalculator();
@@ -136,5 +141,6 @@ class OperationServiceTest {
       // Assert
       assertThat(lote.getRemainingQuantity()).isEqualByComparingTo("6");
       verify(lotRepository).saveAll(List.of(lote));
+      verify(saleResultRepository).save(any(SaleResult.class));
    }
 }

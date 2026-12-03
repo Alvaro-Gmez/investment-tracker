@@ -10,23 +10,30 @@ import com.alvaro.tracker.exception.InsufficientPositionException;
 import com.alvaro.tracker.model.Count;
 import com.alvaro.tracker.model.Invested;
 import com.alvaro.tracker.model.Lot;
+import com.alvaro.tracker.model.LotConsumption;
 import com.alvaro.tracker.model.Operation;
 import com.alvaro.tracker.model.OperationRequest;
 import com.alvaro.tracker.model.OperationType;
 import com.alvaro.tracker.model.Position;
+import com.alvaro.tracker.model.SaleResult;
 import com.alvaro.tracker.repository.LotRepository;
 import com.alvaro.tracker.repository.OperationRepository;
+import com.alvaro.tracker.repository.SaleResultRepository;
 
 @Service 
 public class OperationService {
 
    private final OperationRepository operationRepository;
    private final LotRepository lotRepository;
+   private final SaleResultRepository saleResultRepository;
+
    private final FifoCalculator fifoCalculator;
 
-   public OperationService (OperationRepository operationRepository, LotRepository lotRepository, FifoCalculator fifoCalculator) {
+   public OperationService (OperationRepository operationRepository, LotRepository lotRepository, FifoCalculator fifoCalculator, SaleResultRepository saleResultRepository) {
       this.operationRepository = operationRepository; 
       this.lotRepository = lotRepository;
+      this.saleResultRepository = saleResultRepository;
+
       this.fifoCalculator = fifoCalculator;
    }
 
@@ -81,8 +88,16 @@ public class OperationService {
    }
 
    private void registerSale(OperationRequest request) {
+      BigDecimal total = BigDecimal.ZERO;
+
       List<Lot> lots = lotRepository.findByTickerOrderByDateAsc(request.ticker().toUpperCase());
-      fifoCalculator.sell(lots, request.quantity(), request.price());
+      List<LotConsumption> consumptions = fifoCalculator.sell(lots, request.quantity(), request.price());
+
+      for(LotConsumption consumption : consumptions) {
+         total = total.add(consumption.result());
+      }
+      saleResultRepository.save(new SaleResult(request.ticker().toUpperCase(), request.date(), request.quantity(), total));
+
       lotRepository.saveAll(lots);
    }
    
