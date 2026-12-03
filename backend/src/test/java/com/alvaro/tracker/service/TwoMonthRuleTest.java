@@ -23,7 +23,7 @@ public class TwoMonthRuleTest {
       
       //Act
       BigDecimal deferred = rule.deferredLoss(
-         LocalDate.of(2026, 5, 20), // fecha de la venta
+         LocalDate.of(2026, 6, 1), // fecha de la venta
          new BigDecimal("10"),                        // acciones vendidas
          new BigDecimal("-200"),                     // resultado de la venta
          List.of(loteFeb, loteJun));                    // lista de lotes a revisar
